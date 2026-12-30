@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ROUND 2 3D 卡丁車（寬賽道掃碼版）</title>
+  <title>ROUND 2 3D 卡丁車（極速流暢版）</title>
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #060913; --panel: #0f172a; --border: #243354;
+      --bg: #050814; --panel: #0d1527; --border: #233354;
       --accent: #38bdf8; --gold: #facc15; --danger: #ff3b5c; --ok: #22c55e;
       --text: #f8fafc; --muted: #94a3b8;
     }
@@ -21,32 +21,33 @@
     .screen { display: none; width: 100%; height: 100dvh; }
     .screen.active { display: flex; }
 
-    #role-screen { flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: radial-gradient(circle at top,#1e3a8a 0%,#060913 72%); }
-    h1 { margin: 0; font-size: clamp(26px,5vw,42px); text-align: center; }
-    .sub { color: var(--muted); font-size: 14px; text-align: center; max-width: 600px; }
-    .btn { border: 0; border-radius: 12px; padding: 13px 24px; font-size: 16px; font-weight: 800; cursor: pointer; }
-    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; }
+    #role-screen { flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: radial-gradient(circle at top,#1e3a8a 0%,#050814 72%); }
+    h1 { margin: 0; font-size: clamp(26px,5vw,44px); text-align: center; text-shadow: 0 4px 20px rgba(56,189,248,.4); }
+    .sub { color: var(--muted); font-size: 14px; text-align: center; max-width: 600px; line-height: 1.5; }
+    .btn { border: 0; border-radius: 12px; padding: 13px 24px; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform .1s, filter .15s; }
+    .btn:active { transform: scale(.96); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; box-shadow: 0 4px 16px rgba(14,165,233,.35); }
     .btn-outline { background: #0f172a; color: var(--text); border: 1.5px solid var(--border); }
-    .btn-gold { background: linear-gradient(135deg, #f59e0b, #facc15); color: #090d16; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #facc15); color: #090d16; box-shadow: 0 4px 16px rgba(250,204,21,.3); }
     .btn-sm { padding: 9px 12px; font-size: 13px; }
 
     #host-screen { flex-direction: row; }
     .sidebar { width: 335px; min-width: 290px; background: var(--panel); border-right: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-    .card { background: #080d1a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .card { background: #070c18; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .card-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
     #qrcode-box { background: #fff; padding: 10px; border-radius: 10px; width: fit-content; margin: 6px auto 0; }
     .join-url { font-size: 11px; color: var(--accent); word-break: break-all; text-align: center; margin-top: 6px; }
-    .racer-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 8px; background: #111b33; margin-bottom: 5px; font-size: 12px; }
-    .racer-row.top5 { border-left: 4px solid var(--gold); }
+    .racer-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; background: #111b33; margin-bottom: 5px; font-size: 12px; }
+    .racer-row.top5 { border-left: 4px solid var(--gold); background: rgba(250,204,21,.08); }
     .stage { flex: 1; position: relative; background: #040710; min-width: 0; }
     canvas#view3d { display: block; width: 100%; height: 100%; }
     .hud-top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
-    .hud-pill { background: rgba(9, 13, 26, 0.85); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
+    .hud-pill { background: rgba(9, 13, 26, 0.88); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 15px; backdrop-filter: blur(6px); }
     .cam-btn { pointer-events: auto; background: rgba(15, 23, 42, 0.9); color: #fff; border: 1.5px solid var(--accent); border-radius: 999px; padding: 8px 14px; font-weight: 800; cursor: pointer; }
-    .finish-overlay { position: absolute; inset: 0; background: rgba(4, 7, 16, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 20; }
+    .finish-overlay { position: absolute; inset: 0; background: rgba(4, 7, 16, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 20; backdrop-filter: blur(4px); }
     .finish-overlay.show { display: flex; }
 
-    #player-screen { flex-direction: column; background: #060913; position: relative; }
+    #player-screen { flex-direction: column; background: #050814; position: relative; }
     #join-panel { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     #nick-input { width: 100%; max-width: 320px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: #0f172a; color: #fff; font-size: 17px; text-align: center; }
     .char-grid { width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
@@ -58,30 +59,31 @@
     #p-canvas-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
     .pad-overlay { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; padding: 12px 20px; }
     .pad-top-bar { display: flex; justify-content: space-between; align-items: flex-start; }
-    .p-meta { background: rgba(15, 23, 42, 0.85); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid var(--border); }
+    .p-meta { background: rgba(15, 23, 42, 0.85); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid var(--border); backdrop-filter: blur(4px); }
     .p-hud-right { display: flex; align-items: center; gap: 10px; }
-    .p-rank-badge { background: rgba(250, 204, 21, 0.92); color: #000; font-weight: 900; font-size: 18px; padding: 4px 12px; border-radius: 8px; }
+    .p-rank-badge { background: rgba(250, 204, 21, 0.94); color: #000; font-weight: 900; font-size: 18px; padding: 4px 12px; border-radius: 8px; }
     .p-lap-badge { background: rgba(15, 23, 42, 0.85); color: var(--accent); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 8px; }
-    .mini-map-box { background: rgba(15, 23, 42, 0.85); border: 1.5px solid var(--border); border-radius: 50%; padding: 4px; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
+    .mini-map-box { background: rgba(15, 23, 42, 0.82); border: 1.5px solid var(--accent); border-radius: 50%; padding: 4px; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(56,189,248,.25); }
     #mini-arena { width: 88px; height: 88px; border-radius: 50%; }
 
     .pad-bottom-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; pointer-events: auto; }
-    #steer-zone { width: 128px; height: 128px; border-radius: 50%; background: rgba(15, 23, 42, 0.72); border: 2.5px solid var(--accent); position: relative; touch-action: none; }
-    #steer-knob { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #6366f1); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+    #steer-zone { width: 128px; height: 128px; border-radius: 50%; background: rgba(15, 23, 42, 0.58); border: 2.5px solid rgba(56,189,248,.85); position: relative; touch-action: none; }
+    #steer-knob { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #6366f1); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 12px rgba(56,189,248,.5); }
     .right-controls { display: flex; align-items: flex-end; gap: 14px; }
     #item-btn { width: 92px; height: 92px; border-radius: 22px; border: 2.5px solid var(--gold); background: rgba(23, 37, 84, 0.82); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; cursor: pointer; touch-action: none; }
-    #item-btn.has-item { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 0 18px rgba(250, 204, 21, 0.75); }
+    #item-btn.has-item { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 0 20px rgba(250, 204, 21, 0.8); animation: pulse 1s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
     #item-icon { font-size: 34px; line-height: 1; }
     #item-label { font-size: 11px; margin-top: 2px; }
-    #gas-btn { width: 118px; height: 118px; border-radius: 50%; border: 3px solid var(--ok); background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    #gas-btn { width: 118px; height: 118px; border-radius: 50%; border: 3px solid var(--ok); background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; box-shadow: 0 0 16px rgba(34,197,94,.4); }
     #gas-btn.pressed { transform: scale(0.94); filter: brightness(1.22); }
 
-    .intro-banner, .result-banner { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(6, 9, 19, 0.92); text-align: center; padding: 24px; }
+    .intro-banner, .result-banner { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(5, 8, 20, 0.92); text-align: center; padding: 24px; }
     .intro-banner.show, .result-banner.show { display: flex; }
     .fx-toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 30; padding: 6px 14px; border-radius: 999px; background: rgba(250, 204, 21, 0.22); border: 1px solid var(--gold); color: var(--gold); font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .2s; }
     .fx-toast.show { opacity: 1; }
 
-    #rotate-hint { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(6, 9, 19, 0.95); align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 22px; font-weight: 900; }
+    #rotate-hint { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(5, 8, 20, 0.95); align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 22px; font-weight: 900; }
     @media (max-width: 900px) and (orientation: portrait) {
       #pad-panel.active-pad #rotate-hint { display: flex; }
     }
@@ -89,8 +91,8 @@
 </head>
 <body>
   <div id="role-screen" class="screen active">
-    <h1>ROUND 2 3D 卡丁車（寬賽道掃碼版）</h1>
-    <div class="sub">10 人寬敞 S 彎賽道、紅白路肩與護欄、馬力歐風「？」道具箱、多指橫向操控（油門與道具可同時按）。</div>
+    <h1>ROUND 2 3D 卡丁車（極速流暢版）</h1>
+    <div class="sub">10 人寬敞 S 彎賽道、紅白相間路肩與起終點拱門、柏油虛線、車體尾翼火焰、馬力歐風「？」道具箱、平滑插值與多指橫向操控。</div>
     <button class="btn btn-primary" onclick="enterHost()">📺 主持人 3D 大螢幕</button>
     <button class="btn btn-outline" onclick="enterPlayer()">📱 玩家控制器（建議橫拿）</button>
   </div>
@@ -200,7 +202,7 @@ const ITEMS = {
 const params = new URLSearchParams(location.search);
 const roomId = (params.get('room') || '8888').trim() || '8888';
 const LAPS_TOTAL = 3, TOP_LIMIT = 5;
-const HALF_W = 12.5; // 10 人寬敞賽道
+const HALF_W = 12.5;
 
 const WAYPOINTS = [
   [66, 0], [62, -32], [32, -48], [6, -18], [-22, -48],
@@ -209,37 +211,64 @@ const WAYPOINTS = [
 const TRACK_CURVE = new THREE.CatmullRomCurve3(
   WAYPOINTS.map(([x, z]) => new THREE.Vector3(x, 0, z)), true
 );
-const TRACK_SAMPLES = TRACK_CURVE.getSpacedPoints(140);
+const TRACK_SAMPLES = TRACK_CURVE.getSpacedPoints(120);
 
 let socket = null, myPlayer = null, selectedChar = 0, myItem = null;
 let phase = 'lobby', racers = {}, finishedOrder = [], hostCamChase = false;
 let scene, camera, renderer, itemBoxes = [], bananas = [], rockets = [], carMeshes = {};
-let pScene, pCamera, pRenderer, pCars = {}, pBoxes = [], pBananas = [], pRockets = [];
+let pScene, pCamera, pRenderer, pCars = {}, pCarTargets = {}, pBoxes = [], pBananaPool = [], pRocketPool = [];
 let lastTime = performance.now(), snapAcc = 0, latestSnap = null;
 
+// --- 程序化貼圖：讓賽道更像真的賽道 ---
 function createQuestionTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
   const grad = ctx.createLinearGradient(0, 0, 256, 256);
-  grad.addColorStop(0, '#facc15');
-  grad.addColorStop(0.5, '#f97316');
-  grad.addColorStop(1, '#ec4899');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 18;
-  ctx.strokeRect(12, 12, 232, 232);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 175px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('?', 128, 138);
+  grad.addColorStop(0, '#facc15'); grad.addColorStop(0.5, '#f97316'); grad.addColorStop(1, '#ec4899');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 18; ctx.strokeRect(12, 12, 232, 232);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 175px system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 128, 138);
+  const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+}
+
+function createRoadTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 512, 256);
+  // 兩側紅白路肩邊線
+  const stripes = 8;
+  for (let i = 0; i < stripes; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#f8fafc';
+    ctx.fillRect(0, i * (256 / stripes), 28, 256 / stripes);
+    ctx.fillRect(512 - 28, i * (256 / stripes), 28, 256 / stripes);
+  }
+  // 柏油雜訊質感
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for (let i = 0; i < 400; i++) ctx.fillRect(Math.random() * 512, Math.random() * 256, 3, 3);
+  // 中線虛線
+  ctx.fillStyle = 'rgba(250,204,21,0.75)';
+  ctx.fillRect(252, 24, 8, 80);
+  ctx.fillRect(252, 152, 8, 80);
   const tex = new THREE.CanvasTexture(c);
-  tex.needsUpdate = true;
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 22);
   return tex;
 }
+
+function createCheckerTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) {
+    ctx.fillStyle = (x + y) % 2 === 0 ? '#f8fafc' : '#0f172a';
+    ctx.fillRect(x * 32, y * 32, 32, 32);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
 const Q_TEX = createQuestionTexture();
+const ROAD_TEX = createRoadTexture();
+const CHECKER_TEX = createCheckerTexture();
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -252,110 +281,112 @@ function connectSocket(cb) {
 
 function createKartMesh(colorHex) {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(2.7, 1.0, 4.3),
-    new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.28, metalness: 0.25 })
+  const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.35 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.9, 4.4), bodyMat);
+  body.position.y = 0.85; g.add(body);
+  // 前鼻翼
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.35, 1.0), bodyMat);
+  nose.position.set(0, 0.55, 2.3); g.add(nose);
+  // 車手頭盔
+  const helmet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.85, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
   );
-  body.position.y = 0.9; g.add(body);
-  const cabin = new THREE.Mesh(
-    new THREE.BoxGeometry(1.85, 0.85, 1.65),
-    new THREE.MeshStandardMaterial({ color: 0xffffff })
+  helmet.position.set(0, 1.9, -0.1); g.add(helmet);
+  // 尾翼
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.2, 0.85), bodyMat);
+  wing.position.set(0, 1.85, -2.0); g.add(wing);
+  // 加速火焰
+  const flame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.55, 2.2, 8),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
   );
-  cabin.position.set(0, 1.72, -0.3); g.add(cabin);
-  const wGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.62, 12);
+  flame.rotation.x = -Math.PI / 2;
+  flame.position.set(0, 0.85, -3.1);
+  flame.visible = false;
+  flame.name = 'flame';
+  g.add(flame);
+  // 四輪
+  const wGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.65, 10);
   const wMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-  [[-1.55,0.68,1.45],[1.55,0.68,1.45],[-1.55,0.68,-1.45],[1.55,0.68,-1.45]].forEach(([x,y,z])=>{
+  [[-1.6,0.7,1.45],[1.6,0.7,1.45],[-1.6,0.7,-1.45],[1.6,0.7,-1.45]].forEach(([x,y,z])=>{
     const w = new THREE.Mesh(wGeo, wMat); w.rotation.z = Math.PI/2; w.position.set(x,y,z); g.add(w);
   });
   return g;
 }
 
 function buildTrackScene(targetScene, boxStore) {
-  targetScene.background = new THREE.Color('#060b19');
-  targetScene.fog = new THREE.FogExp2('#060b19', 0.0045);
-  targetScene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2));
-  const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+  targetScene.background = new THREE.Color('#050914');
+  targetScene.fog = new THREE.FogExp2('#050914', 0.0042);
+  targetScene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.25));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.1);
   dir.position.set(60, 95, 50);
   targetScene.add(dir);
 
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(360, 320),
-    new THREE.MeshStandardMaterial({ color: 0x0b251c, roughness: 0.92 })
+    new THREE.PlaneGeometry(380, 340),
+    new THREE.MeshStandardMaterial({ color: 0x092119, roughness: 0.95 })
   );
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.35;
   targetScene.add(ground);
 
-  const pts = TRACK_CURVE.getSpacedPoints(180);
-  const verts = [], idx = [];
-  const curbLVerts = [], curbRVerts = [], curbIdx = [];
-
-  pts.forEach((pt, i) => {
-    const tan = TRACK_CURVE.getTangentAt(i / 180).normalize();
+  // 帶 UV 貼圖的寬敞彎曲賽道
+  const segs = 160;
+  const pts = TRACK_CURVE.getSpacedPoints(segs);
+  const verts = [], uvs = [], idx = [];
+  for (let i = 0; i <= segs; i++) {
+    const pt = pts[i];
+    const tan = TRACK_CURVE.getTangentAt((i % segs) / segs).normalize();
     const right = new THREE.Vector3(-tan.z, 0, tan.x);
     const l = pt.clone().addScaledVector(right, -HALF_W);
     const r = pt.clone().addScaledVector(right, HALF_W);
     verts.push(l.x, 0, l.z, r.x, 0, r.z);
-
-    const clIn = pt.clone().addScaledVector(right, -HALF_W);
-    const clOut = pt.clone().addScaledVector(right, -HALF_W - 1.5);
-    const crIn = pt.clone().addScaledVector(right, HALF_W);
-    const crOut = pt.clone().addScaledVector(right, HALF_W + 1.5);
-    curbLVerts.push(clOut.x, 0.14, clOut.z, clIn.x, 0.14, clIn.z);
-    curbRVerts.push(crIn.x, 0.14, crIn.z, crOut.x, 0.14, crOut.z);
-
-    if (i < pts.length - 1) {
+    const v = i / segs;
+    uvs.push(0, v, 1, v);
+    if (i < segs) {
       const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
       idx.push(a, c, b, b, c, d);
-      curbIdx.push(a, c, b, b, c, d);
     }
-  });
-
+  }
   const roadGeo = new THREE.BufferGeometry();
   roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   roadGeo.setIndex(idx); roadGeo.computeVertexNormals();
-  targetScene.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b, side: THREE.DoubleSide })));
+  targetScene.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ map: ROAD_TEX, roughness: 0.8, side: THREE.DoubleSide })));
 
-  const curbMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5, side: THREE.DoubleSide });
-  const lGeo = new THREE.BufferGeometry();
-  lGeo.setAttribute('position', new THREE.Float32BufferAttribute(curbLVerts, 3));
-  lGeo.setIndex(curbIdx); lGeo.computeVertexNormals();
-  targetScene.add(new THREE.Mesh(lGeo, curbMat));
-
-  const rGeo = new THREE.BufferGeometry();
-  rGeo.setAttribute('position', new THREE.Float32BufferAttribute(curbRVerts, 3));
-  rGeo.setIndex(curbIdx); rGeo.computeVertexNormals();
-  targetScene.add(new THREE.Mesh(rGeo, curbMat));
-
-  // 護欄燈柱
-  for (let i = 0; i < pts.length; i += 6) {
+  // 護欄與發光燈柱
+  const postGeo = new THREE.BoxGeometry(1.0, 2.2, 1.0);
+  const matBlue = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e });
+  const matGold = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x713f12 });
+  for (let i = 0; i < segs; i += 6) {
     const pt = pts[i];
-    const tan = TRACK_CURVE.getTangentAt(i / 180).normalize();
+    const tan = TRACK_CURVE.getTangentAt(i / segs).normalize();
     const right = new THREE.Vector3(-tan.z, 0, tan.x);
     [-1, 1].forEach((side) => {
-      const p = pt.clone().addScaledVector(right, side * (HALF_W + 2.2));
-      const post = new THREE.Mesh(
-        new THREE.BoxGeometry(0.9, 1.8, 0.9),
-        new THREE.MeshStandardMaterial({ color: side > 0 ? 0xfacc15 : 0x38bdf8, emissive: side > 0 ? 0x713f12 : 0x0c4a6e })
-      );
-      post.position.set(p.x, 0.9, p.z);
+      const p = pt.clone().addScaledVector(right, side * (HALF_W + 1.6));
+      const post = new THREE.Mesh(postGeo, side > 0 ? matGold : matBlue);
+      post.position.set(p.x, 1.1, p.z);
       targetScene.add(post);
     });
   }
 
-  // 起終點線 + 拱門
+  // 起終點黑白格線 + 雙柱拱門
   const startPt = TRACK_CURVE.getPointAt(0);
   const startTan = TRACK_CURVE.getTangentAt(0).normalize();
   const startYaw = Math.atan2(startTan.x, startTan.z);
-  const line = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2, 0.18, 3.0), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-  line.position.set(startPt.x, 0.09, startPt.z); line.rotation.y = startYaw;
-  targetScene.add(line);
-
-  const gantry = new THREE.Mesh(
-    new THREE.BoxGeometry(HALF_W * 2 + 4, 1.6, 1.4),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1d4ed8 })
-  );
-  gantry.position.set(startPt.x, 9.5, startPt.z); gantry.rotation.y = startYaw;
-  targetScene.add(gantry);
+  const arch = new THREE.Group();
+  arch.position.set(startPt.x, 0, startPt.z); arch.rotation.y = startYaw;
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, 4.0), new THREE.MeshBasicMaterial({ map: CHECKER_TEX }));
+  line.rotation.x = -Math.PI / 2; line.position.y = 0.08; arch.add(line);
+  const pillarGeo = new THREE.BoxGeometry(1.6, 10.5, 1.6);
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e3a8a });
+  [-1, 1].forEach(s => {
+    const pil = new THREE.Mesh(pillarGeo, pillarMat);
+    pil.position.set(s * (HALF_W + 1.2), 5.25, 0); arch.add(pil);
+  });
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 4, 2.0, 1.8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e }));
+  bar.position.set(0, 10.2, 0); arch.add(bar);
+  targetScene.add(arch);
 
   // 18 個馬力歐風「？」道具箱
   const boxGeo = new THREE.BoxGeometry(2.8, 2.8, 2.8);
@@ -365,7 +396,7 @@ function buildTrackScene(targetScene, boxStore) {
     const lane = ((i % 3) - 1) * 0.62;
     const pos = curvePos(u, lane);
     const mesh = new THREE.Mesh(boxGeo, boxMat);
-    mesh.position.set(pos.x, 1.7, pos.z);
+    mesh.position.set(pos.x, 1.75, pos.z);
     targetScene.add(mesh);
     boxStore.push({ id: i, u, lane, active: true, respawn: 0, mesh });
   }
@@ -390,17 +421,15 @@ function enterHost() {
   document.getElementById('room-label').textContent = roomId;
   const joinUrl = `${location.origin}${location.pathname}?mode=player&room=${encodeURIComponent(roomId)}`;
   document.getElementById('join-url-text').textContent = joinUrl;
-  const qr = document.getElementById('qrcode-box');
-  qr.innerHTML = '';
+  const qr = document.getElementById('qrcode-box'); qr.innerHTML = '';
   new QRCode(qr, { text: joinUrl, width: 140, height: 140 });
 
   const canvas = document.getElementById('view3d');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(58, 1, 0.1, 420);
-  camera.position.set(0, 108, 122);
-  camera.lookAt(0, 0, 0);
+  camera.position.set(0, 108, 122); camera.lookAt(0, 0, 0);
   buildTrackScene(scene, itemBoxes);
 
   const onResize = () => {
@@ -463,7 +492,7 @@ function startRace() {
   document.getElementById('finish-overlay').classList.remove('show');
   document.getElementById('hud-phase').textContent = '比賽進行中（3 圈）';
   Object.values(racers).forEach((r, i) => {
-    r.u = -0.015 * i; r.speed = 0; r.lap = 1; r.progress = r.u; r.finishedRank = 0;
+    r.u = -0.012 * i; r.speed = 0; r.lap = 1; r.progress = r.u; r.finishedRank = 0;
     r.item = null; r.boostTimer = 0; r.spinTimer = 0;
   });
   socket.emit('host:state', { roomId, phase: 'racing', standings: [] });
@@ -476,7 +505,7 @@ function resetRace() {
   document.getElementById('hud-top5').textContent = '已完賽：0 / 5';
   bananas.forEach(b => scene.remove(b.mesh)); bananas = [];
   rockets.forEach(rk => scene.remove(rk.mesh)); rockets = [];
-  Object.values(racers).forEach(r => { r.u = 0; r.speed = 0; r.lap = 1; r.progress = 0; r.finishedRank = 0; r.item = null; });
+  Object.values(racers).forEach(r => { r.u = 0; r.speed = 0; r.lap = 1; r.progress = 0; r.finishedRank = 0; r.item = null; r.boostTimer = 0; });
   socket.emit('host:state', { roomId, phase: 'lobby', standings: [] });
 }
 
@@ -529,9 +558,9 @@ function hostLoop(now) {
         r.steer = Math.sin(now * 0.002 + r.slot) * 0.45;
         if (r.item && Math.random() < dt * 0.8) useRacerItem(r.id);
       }
-      const targetSpd = r.throttle ? (0.095 * spec.speed * (r.boostTimer > 0 ? 1.48 : 1)) : 0;
-      r.speed += (targetSpd - r.speed) * Math.min(1, dt * 4.2);
-      r.lane = Math.max(-1.15, Math.min(1.15, r.lane + (r.steer || 0) * dt * 1.65 * spec.turn));
+      const targetSpd = r.throttle ? (0.095 * spec.speed * (r.boostTimer > 0 ? 1.5 : 1)) : 0;
+      r.speed += (targetSpd - r.speed) * Math.min(1, dt * 4.5);
+      r.lane = Math.max(-1.12, Math.min(1.12, r.lane + (r.steer || 0) * dt * 1.7 * spec.turn));
       const prevU = r.u;
       r.u += r.speed * dt;
       r.progress = r.u;
@@ -569,6 +598,8 @@ function hostLoop(now) {
     if (mesh) {
       mesh.position.set(pos.x, 0, pos.z);
       mesh.rotation.y = pos.yaw + (r.spinTimer > 0 ? now * 0.02 : 0);
+      const flame = mesh.getObjectByName('flame');
+      if (flame) flame.visible = r.boostTimer > 0;
     }
   });
 
@@ -584,7 +615,7 @@ function hostLoop(now) {
 
   for (let i = rockets.length - 1; i >= 0; i--) {
     const rk = rockets[i];
-    rk.u += 0.21 * dt; rk.life -= dt;
+    rk.u += 0.22 * dt; rk.life -= dt;
     const pos = curvePos(rk.u, rk.lane);
     rk.mesh.position.set(pos.x, 1.3, pos.z); rk.mesh.rotation.y = pos.yaw;
     const hit = list.find(r => r.id !== rk.ownerId && !r.finishedRank && Math.abs(r.u - rk.u) < 0.04 && Math.abs(r.lane - rk.lane) < 0.65);
@@ -614,19 +645,20 @@ function hostLoop(now) {
 
   if (hostCamChase && sorted[0]) {
     const p = curvePos(sorted[0].u - 0.06, sorted[0].lane);
-    camera.position.lerp(new THREE.Vector3(p.x - Math.sin(p.yaw) * 20, 14, p.z - Math.cos(p.yaw) * 20), 0.12);
+    camera.position.lerp(new THREE.Vector3(p.x - Math.sin(p.yaw) * 20, 14, p.z - Math.cos(p.yaw) * 20), 0.14);
     camera.lookAt(curvePos(sorted[0].u + 0.05, sorted[0].lane).x, 1, curvePos(sorted[0].u + 0.05, sorted[0].lane).z);
   } else {
     camera.position.lerp(new THREE.Vector3(0, 108, 122), 0.1);
     camera.lookAt(0, 0, 0);
   }
 
+  // 20Hz 高頻廣播，玩家端更順暢
   snapAcc += dt;
-  if (snapAcc >= 0.1 && socket && socket.connected) {
+  if (snapAcc >= 0.05 && socket && socket.connected) {
     snapAcc = 0;
     const ranks = {};
     sorted.forEach((r, idx) => {
-      ranks[r.id] = { rank: idx + 1, lap: r.lap, finished: r.finishedRank, u: r.u, lane: r.lane, charId: r.charId };
+      ranks[r.id] = { rank: idx + 1, lap: r.lap, finished: r.finishedRank, u: r.u, lane: r.lane, charId: r.charId, boost: r.boostTimer > 0 ? 1 : 0 };
     });
     socket.emit('host:snapshot', {
       roomId,
@@ -643,13 +675,26 @@ function hostLoop(now) {
   requestAnimationFrame(hostLoop);
 }
 
+// --- 玩家端 3D：物件池 + 平滑插值 ---
 function initPlayer3D() {
   const canvas = document.getElementById('p-canvas-view');
-  pRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  pRenderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   pScene = new THREE.Scene();
-  pCamera = new THREE.PerspectiveCamera(62, 1, 0.1, 360);
+  pCamera = new THREE.PerspectiveCamera(62, 1, 0.1, 320);
   buildTrackScene(pScene, pBoxes);
+
+  // 物件池：避免每幀刪除重建 Mesh 導致手機掉幀
+  const bGeo = new THREE.CylinderGeometry(1.0, 1.3, 1.5, 8);
+  const bMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+  for (let i = 0; i < 20; i++) {
+    const m = new THREE.Mesh(bGeo, bMat); m.visible = false; pScene.add(m); pBananaPool.push(m);
+  }
+  const rGeo = new THREE.ConeGeometry(0.9, 2.8, 8);
+  const rMat = new THREE.MeshStandardMaterial({ color: 0xff3b5c, emissive: 0x9f1239 });
+  for (let i = 0; i < 12; i++) {
+    const m = new THREE.Mesh(rGeo, rMat); m.rotation.x = Math.PI / 2; m.visible = false; pScene.add(m); pRocketPool.push(m);
+  }
 
   const onResize = () => {
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -687,16 +732,25 @@ function player3DLoop() {
   if (latestSnap && latestSnap.ranks && pScene) {
     const entries = Object.entries(latestSnap.ranks);
     const activeIds = new Set(entries.map(([id]) => id));
-    Object.keys(pCars).forEach(id => { if (!activeIds.has(id)) { pScene.remove(pCars[id]); delete pCars[id]; } });
+    Object.keys(pCars).forEach(id => {
+      if (!activeIds.has(id)) { pScene.remove(pCars[id]); delete pCars[id]; delete pCarTargets[id]; }
+    });
 
     entries.forEach(([id, info]) => {
       if (!pCars[id]) {
         const m = createKartMesh((ROSTER[info.charId] || ROSTER[0]).color);
         pScene.add(m); pCars[id] = m;
+        const pos = curvePos(info.u || 0, info.lane || 0);
+        m.position.set(pos.x, 0, pos.z);
+        m.rotation.y = pos.yaw;
       }
+      pCarTargets[id] = info;
       const pos = curvePos(info.u || 0, info.lane || 0);
-      pCars[id].position.set(pos.x, 0, pos.z);
+      // 平滑插值，消除網路跳格感
+      pCars[id].position.lerp(new THREE.Vector3(pos.x, 0, pos.z), 0.35);
       pCars[id].rotation.y = pos.yaw;
+      const flame = pCars[id].getObjectByName('flame');
+      if (flame) flame.visible = !!info.boost;
     });
 
     pBoxes.forEach(b => { b.mesh.rotation.y += 0.04; });
@@ -704,28 +758,31 @@ function player3DLoop() {
       if (pBoxes[idx]) pBoxes[idx].mesh.visible = !!act;
     });
 
-    pBananas.forEach(m => pScene.remove(m)); pBananas = [];
-    (latestSnap.bananas || []).forEach(b => {
-      const pos = curvePos(b.u, b.lane);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.3, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      m.position.set(pos.x, 0.75, pos.z); pScene.add(m); pBananas.push(m);
+    // 重用香蕉皮池
+    const bList = latestSnap.bananas || [];
+    pBananaPool.forEach((m, idx) => {
+      if (idx < bList.length) {
+        const pos = curvePos(bList[idx].u, bList[idx].lane);
+        m.position.set(pos.x, 0.75, pos.z); m.visible = true;
+      } else m.visible = false;
     });
 
-    pRockets.forEach(m => pScene.remove(m)); pRockets = [];
-    (latestSnap.rockets || []).forEach(rk => {
-      const pos = curvePos(rk.u, rk.lane);
-      const m = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0xff3b5c }));
-      m.rotation.x = Math.PI / 2; m.position.set(pos.x, 1.3, pos.z); m.rotation.y = pos.yaw;
-      pScene.add(m); pRockets.push(m);
+    // 重用飛彈池
+    const rList = latestSnap.rockets || [];
+    pRocketPool.forEach((m, idx) => {
+      if (idx < rList.length) {
+        const pos = curvePos(rList[idx].u, rList[idx].lane);
+        m.position.set(pos.x, 1.3, pos.z); m.rotation.y = pos.yaw; m.visible = true;
+      } else m.visible = false;
     });
 
-    const me = myPlayer && latestSnap.ranks[myPlayer.id];
-    if (me) {
-      const pos = curvePos(me.u || 0, me.lane || 0);
-      const back = curvePos((me.u || 0) - 0.04, me.lane || 0);
-      const front = curvePos((me.u || 0) + 0.05, me.lane || 0);
-      pCamera.position.set(back.x - Math.sin(pos.yaw) * 4.5, 5.4, back.z - Math.cos(pos.yaw) * 4.5);
-      pCamera.lookAt(front.x, 1.5, front.z);
+    const me = myPlayer && pCarTargets[myPlayer.id];
+    if (me && pCars[myPlayer.id]) {
+      const m = pCars[myPlayer.id];
+      const yaw = m.rotation.y;
+      const desired = new THREE.Vector3(m.position.x - Math.sin(yaw) * 14, 5.8, m.position.z - Math.cos(yaw) * 14);
+      pCamera.position.lerp(desired, 0.25);
+      pCamera.lookAt(m.position.x + Math.sin(yaw) * 10, 1.4, m.position.z + Math.cos(yaw) * 10);
     }
     pRenderer.render(pScene, pCamera);
   }
@@ -833,26 +890,22 @@ function setupControls() {
   };
 
   zone.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    steerPointerId = e.pointerId;
-    zone.setPointerCapture(e.pointerId);
-    moveSteer(e.clientX);
+    e.preventDefault(); steerPointerId = e.pointerId;
+    zone.setPointerCapture(e.pointerId); moveSteer(e.clientX);
   });
   zone.addEventListener('pointermove', e => {
     if (e.pointerId === steerPointerId) moveSteer(e.clientX);
   });
   const endSteer = e => {
     if (e.pointerId !== steerPointerId) return;
-    steerPointerId = null;
-    knob.style.transform = 'translate(-50%, -50%)';
+    steerPointerId = null; knob.style.transform = 'translate(-50%, -50%)';
     steer = 0; send();
   };
   zone.addEventListener('pointerup', endSteer);
   zone.addEventListener('pointercancel', endSteer);
 
   gas.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    gasPointerId = e.pointerId;
+    e.preventDefault(); gasPointerId = e.pointerId;
     gas.setPointerCapture(e.pointerId);
     throttle = 1; gas.classList.add('pressed'); send();
   });
@@ -864,11 +917,9 @@ function setupControls() {
   gas.addEventListener('pointerup', endGas);
   gas.addEventListener('pointercancel', endGas);
 
-  // 獨立多指觸發道具：不影響油門與搖桿
+  // 多指獨立放道具：按住油門與搖桿時直接觸發
   itemBtn.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    e.stopPropagation();
-    useItem();
+    e.preventDefault(); e.stopPropagation(); useItem();
   });
 }
 
