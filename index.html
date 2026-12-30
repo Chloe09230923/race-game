@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ROUND 2 3D 卡丁車（Render 掃碼版）</title>
+  <title>ROUND 2 3D 卡丁車（寬賽道掃碼版）</title>
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -23,7 +23,7 @@
 
     #role-screen { flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: radial-gradient(circle at top,#1e3a8a 0%,#060913 72%); }
     h1 { margin: 0; font-size: clamp(26px,5vw,42px); text-align: center; }
-    .sub { color: var(--muted); font-size: 14px; text-align: center; max-width: 580px; }
+    .sub { color: var(--muted); font-size: 14px; text-align: center; max-width: 600px; }
     .btn { border: 0; border-radius: 12px; padding: 13px 24px; font-size: 16px; font-weight: 800; cursor: pointer; }
     .btn-primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; }
     .btn-outline { background: #0f172a; color: var(--text); border: 1.5px solid var(--border); }
@@ -66,19 +66,19 @@
     #mini-arena { width: 88px; height: 88px; border-radius: 50%; }
 
     .pad-bottom-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; pointer-events: auto; }
-    #steer-zone { width: 124px; height: 124px; border-radius: 50%; background: rgba(30, 41, 59, 0.82); border: 2.5px solid var(--accent); position: relative; touch-action: none; }
-    #steer-knob { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #6366f1); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+    #steer-zone { width: 128px; height: 128px; border-radius: 50%; background: rgba(15, 23, 42, 0.72); border: 2.5px solid var(--accent); position: relative; touch-action: none; }
+    #steer-knob { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #6366f1); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
     .right-controls { display: flex; align-items: flex-end; gap: 14px; }
-    #item-btn { width: 86px; height: 86px; border-radius: 18px; border: 2.5px solid var(--gold); background: rgba(23, 37, 84, 0.85); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; cursor: pointer; touch-action: none; }
-    #item-btn.has-item { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 0 16px rgba(250, 204, 21, 0.6); }
-    #item-icon { font-size: 32px; line-height: 1; }
+    #item-btn { width: 92px; height: 92px; border-radius: 22px; border: 2.5px solid var(--gold); background: rgba(23, 37, 84, 0.82); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; cursor: pointer; touch-action: none; }
+    #item-btn.has-item { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 0 18px rgba(250, 204, 21, 0.75); }
+    #item-icon { font-size: 34px; line-height: 1; }
     #item-label { font-size: 11px; margin-top: 2px; }
-    #gas-btn { width: 114px; height: 114px; border-radius: 50%; border: 3px solid var(--ok); background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; }
-    #gas-btn.pressed { transform: scale(0.94); filter: brightness(1.2); }
+    #gas-btn { width: 118px; height: 118px; border-radius: 50%; border: 3px solid var(--ok); background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    #gas-btn.pressed { transform: scale(0.94); filter: brightness(1.22); }
 
     .intro-banner, .result-banner { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(6, 9, 19, 0.92); text-align: center; padding: 24px; }
     .intro-banner.show, .result-banner.show { display: flex; }
-    .fx-toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 30; padding: 6px 14px; border-radius: 999px; background: rgba(250, 204, 21, 0.2); border: 1px solid var(--gold); color: var(--gold); font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .fx-toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 30; padding: 6px 14px; border-radius: 999px; background: rgba(250, 204, 21, 0.22); border: 1px solid var(--gold); color: var(--gold); font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .2s; }
     .fx-toast.show { opacity: 1; }
 
     #rotate-hint { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(6, 9, 19, 0.95); align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 22px; font-weight: 900; }
@@ -89,8 +89,8 @@
 </head>
 <body>
   <div id="role-screen" class="screen active">
-    <h1>ROUND 2 3D 卡丁車（Render 掃碼版）</h1>
-    <div class="sub">10 位角色車款、3 圈彎曲 S 彎賽道、18 個高密度道具箱、手機橫向追尾視角與前 5 名晉級。</div>
+    <h1>ROUND 2 3D 卡丁車（寬賽道掃碼版）</h1>
+    <div class="sub">10 人寬敞 S 彎賽道、紅白路肩與護欄、馬力歐風「？」道具箱、多指橫向操控（油門與道具可同時按）。</div>
     <button class="btn btn-primary" onclick="enterHost()">📺 主持人 3D 大螢幕</button>
     <button class="btn btn-outline" onclick="enterPlayer()">📱 玩家控制器（建議橫拿）</button>
   </div>
@@ -157,11 +157,11 @@
         <div class="pad-bottom-row">
           <div id="steer-zone"><div id="steer-knob"></div></div>
           <div class="right-controls">
-            <button id="item-btn" onclick="useItem()">
+            <button id="item-btn" type="button">
               <span id="item-icon">－</span>
               <span id="item-label">無道具</span>
             </button>
-            <button id="gas-btn">油門</button>
+            <button id="gas-btn" type="button">油門</button>
           </div>
         </div>
       </div>
@@ -200,21 +200,46 @@ const ITEMS = {
 const params = new URLSearchParams(location.search);
 const roomId = (params.get('room') || '8888').trim() || '8888';
 const LAPS_TOTAL = 3, TOP_LIMIT = 5;
+const HALF_W = 12.5; // 10 人寬敞賽道
 
 const WAYPOINTS = [
-  [54, 0], [50, -24], [24, -36], [4, -14], [-18, -38],
-  [-48, -28], [-58, 0], [-44, 28], [-16, 36], [8, 14], [34, 34]
+  [66, 0], [62, -32], [32, -48], [6, -18], [-22, -48],
+  [-60, -34], [-72, 0], [-56, 36], [-20, 48], [10, 18], [44, 44]
 ];
 const TRACK_CURVE = new THREE.CatmullRomCurve3(
   WAYPOINTS.map(([x, z]) => new THREE.Vector3(x, 0, z)), true
 );
-const TRACK_SAMPLES = TRACK_CURVE.getSpacedPoints(120);
+const TRACK_SAMPLES = TRACK_CURVE.getSpacedPoints(140);
 
 let socket = null, myPlayer = null, selectedChar = 0, myItem = null;
 let phase = 'lobby', racers = {}, finishedOrder = [], hostCamChase = false;
 let scene, camera, renderer, itemBoxes = [], bananas = [], rockets = [], carMeshes = {};
 let pScene, pCamera, pRenderer, pCars = {}, pBoxes = [], pBananas = [], pRockets = [];
 let lastTime = performance.now(), snapAcc = 0, latestSnap = null;
+
+function createQuestionTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 256, 256);
+  grad.addColorStop(0, '#facc15');
+  grad.addColorStop(0.5, '#f97316');
+  grad.addColorStop(1, '#ec4899');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(12, 12, 232, 232);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 175px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('?', 128, 138);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+const Q_TEX = createQuestionTexture();
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -228,18 +253,18 @@ function connectSocket(cb) {
 function createKartMesh(colorHex) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(
-    new THREE.BoxGeometry(2.6, 1.0, 4.2),
-    new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.2 })
+    new THREE.BoxGeometry(2.7, 1.0, 4.3),
+    new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.28, metalness: 0.25 })
   );
   body.position.y = 0.9; g.add(body);
   const cabin = new THREE.Mesh(
-    new THREE.BoxGeometry(1.8, 0.8, 1.6),
+    new THREE.BoxGeometry(1.85, 0.85, 1.65),
     new THREE.MeshStandardMaterial({ color: 0xffffff })
   );
-  cabin.position.set(0, 1.7, -0.3); g.add(cabin);
-  const wGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.6, 12);
+  cabin.position.set(0, 1.72, -0.3); g.add(cabin);
+  const wGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.62, 12);
   const wMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-  [[-1.5,0.65,1.4],[1.5,0.65,1.4],[-1.5,0.65,-1.4],[1.5,0.65,-1.4]].forEach(([x,y,z])=>{
+  [[-1.55,0.68,1.45],[1.55,0.68,1.45],[-1.55,0.68,-1.45],[1.55,0.68,-1.45]].forEach(([x,y,z])=>{
     const w = new THREE.Mesh(wGeo, wMat); w.rotation.z = Math.PI/2; w.position.set(x,y,z); g.add(w);
   });
   return g;
@@ -247,51 +272,100 @@ function createKartMesh(colorHex) {
 
 function buildTrackScene(targetScene, boxStore) {
   targetScene.background = new THREE.Color('#060b19');
-  targetScene.fog = new THREE.FogExp2('#060b19', 0.0065);
-  targetScene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
-  const dir = new THREE.DirectionalLight(0xffffff, 1.1);
-  dir.position.set(45, 75, 35);
+  targetScene.fog = new THREE.FogExp2('#060b19', 0.0045);
+  targetScene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+  dir.position.set(60, 95, 50);
   targetScene.add(dir);
 
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(260, 220),
+    new THREE.PlaneGeometry(360, 320),
     new THREE.MeshStandardMaterial({ color: 0x0b251c, roughness: 0.92 })
   );
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.35;
   targetScene.add(ground);
 
-  const pts = TRACK_CURVE.getSpacedPoints(140);
-  const verts = [], idx = [], halfW = 7.6;
+  const pts = TRACK_CURVE.getSpacedPoints(180);
+  const verts = [], idx = [];
+  const curbLVerts = [], curbRVerts = [], curbIdx = [];
+
   pts.forEach((pt, i) => {
-    const tan = TRACK_CURVE.getTangentAt(i / 140).normalize();
+    const tan = TRACK_CURVE.getTangentAt(i / 180).normalize();
     const right = new THREE.Vector3(-tan.z, 0, tan.x);
-    const l = pt.clone().addScaledVector(right, -halfW);
-    const r = pt.clone().addScaledVector(right, halfW);
+    const l = pt.clone().addScaledVector(right, -HALF_W);
+    const r = pt.clone().addScaledVector(right, HALF_W);
     verts.push(l.x, 0, l.z, r.x, 0, r.z);
+
+    const clIn = pt.clone().addScaledVector(right, -HALF_W);
+    const clOut = pt.clone().addScaledVector(right, -HALF_W - 1.5);
+    const crIn = pt.clone().addScaledVector(right, HALF_W);
+    const crOut = pt.clone().addScaledVector(right, HALF_W + 1.5);
+    curbLVerts.push(clOut.x, 0.14, clOut.z, clIn.x, 0.14, clIn.z);
+    curbRVerts.push(crIn.x, 0.14, crIn.z, crOut.x, 0.14, crOut.z);
+
     if (i < pts.length - 1) {
       const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
       idx.push(a, c, b, b, c, d);
+      curbIdx.push(a, c, b, b, c, d);
     }
   });
+
   const roadGeo = new THREE.BufferGeometry();
   roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-  roadGeo.setIndex(idx);
-  roadGeo.computeVertexNormals();
+  roadGeo.setIndex(idx); roadGeo.computeVertexNormals();
   targetScene.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b, side: THREE.DoubleSide })));
 
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5, side: THREE.DoubleSide });
+  const lGeo = new THREE.BufferGeometry();
+  lGeo.setAttribute('position', new THREE.Float32BufferAttribute(curbLVerts, 3));
+  lGeo.setIndex(curbIdx); lGeo.computeVertexNormals();
+  targetScene.add(new THREE.Mesh(lGeo, curbMat));
+
+  const rGeo = new THREE.BufferGeometry();
+  rGeo.setAttribute('position', new THREE.Float32BufferAttribute(curbRVerts, 3));
+  rGeo.setIndex(curbIdx); rGeo.computeVertexNormals();
+  targetScene.add(new THREE.Mesh(rGeo, curbMat));
+
+  // 護欄燈柱
+  for (let i = 0; i < pts.length; i += 6) {
+    const pt = pts[i];
+    const tan = TRACK_CURVE.getTangentAt(i / 180).normalize();
+    const right = new THREE.Vector3(-tan.z, 0, tan.x);
+    [-1, 1].forEach((side) => {
+      const p = pt.clone().addScaledVector(right, side * (HALF_W + 2.2));
+      const post = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 1.8, 0.9),
+        new THREE.MeshStandardMaterial({ color: side > 0 ? 0xfacc15 : 0x38bdf8, emissive: side > 0 ? 0x713f12 : 0x0c4a6e })
+      );
+      post.position.set(p.x, 0.9, p.z);
+      targetScene.add(post);
+    });
+  }
+
+  // 起終點線 + 拱門
   const startPt = TRACK_CURVE.getPointAt(0);
-  const line = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.16, 2.2), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-  line.position.set(startPt.x, 0.08, startPt.z);
+  const startTan = TRACK_CURVE.getTangentAt(0).normalize();
+  const startYaw = Math.atan2(startTan.x, startTan.z);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2, 0.18, 3.0), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+  line.position.set(startPt.x, 0.09, startPt.z); line.rotation.y = startYaw;
   targetScene.add(line);
 
-  const boxGeo = new THREE.BoxGeometry(2.3, 2.3, 2.3);
-  const boxMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, metalness: 0.5, roughness: 0.2 });
+  const gantry = new THREE.Mesh(
+    new THREE.BoxGeometry(HALF_W * 2 + 4, 1.6, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1d4ed8 })
+  );
+  gantry.position.set(startPt.x, 9.5, startPt.z); gantry.rotation.y = startYaw;
+  targetScene.add(gantry);
+
+  // 18 個馬力歐風「？」道具箱
+  const boxGeo = new THREE.BoxGeometry(2.8, 2.8, 2.8);
+  const boxMat = new THREE.MeshStandardMaterial({ map: Q_TEX, roughness: 0.25, metalness: 0.2 });
   for (let i = 0; i < 18; i++) {
     const u = (i + 0.5) / 18;
-    const lane = ((i % 3) - 1) * 0.55;
+    const lane = ((i % 3) - 1) * 0.62;
     const pos = curvePos(u, lane);
     const mesh = new THREE.Mesh(boxGeo, boxMat);
-    mesh.position.set(pos.x, 1.4, pos.z);
+    mesh.position.set(pos.x, 1.7, pos.z);
     targetScene.add(mesh);
     boxStore.push({ id: i, u, lane, active: true, respawn: 0, mesh });
   }
@@ -302,7 +376,7 @@ function curvePos(u, lane) {
   const pt = TRACK_CURVE.getPointAt(normU);
   const tan = TRACK_CURVE.getTangentAt(normU).normalize();
   const right = new THREE.Vector3(-tan.z, 0, tan.x);
-  const p = pt.clone().addScaledVector(right, lane * 5.2);
+  const p = pt.clone().addScaledVector(right, lane * (HALF_W - 2.4));
   return { x: p.x, z: p.z, yaw: Math.atan2(tan.x, tan.z) };
 }
 
@@ -324,8 +398,8 @@ function enterHost() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(58, 1, 0.1, 320);
-  camera.position.set(0, 82, 92);
+  camera = new THREE.PerspectiveCamera(58, 1, 0.1, 420);
+  camera.position.set(0, 108, 122);
   camera.lookAt(0, 0, 0);
   buildTrackScene(scene, itemBoxes);
 
@@ -368,7 +442,7 @@ function addRacer(p, isBot = false) {
   const spec = ROSTER[p.characterId || 0];
   racers[p.id] = {
     id: p.id, slot: p.slot, name: p.name, charId: spec.id, isBot,
-    u: 0, lane: ((p.slot - 1) / 9 - 0.5) * 1.1, speed: 0, steer: 0, throttle: 0,
+    u: 0, lane: ((p.slot - 1) / 9 - 0.5) * 1.4, speed: 0, steer: 0, throttle: 0,
     lap: 1, progress: 0, finishedRank: 0, item: null, boostTimer: 0, spinTimer: 0
   };
   const m = createKartMesh(spec.color); scene.add(m); carMeshes[p.id] = m;
@@ -421,13 +495,13 @@ function useRacerItem(id) {
     r.boostTimer = 1.8;
   } else if (item === 'banana') {
     const pos = curvePos(r.u - 0.025, r.lane);
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 1.4, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-    mesh.position.set(pos.x, 0.7, pos.z); scene.add(mesh);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.3, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    mesh.position.set(pos.x, 0.75, pos.z); scene.add(mesh);
     bananas.push({ ownerId: id, u: r.u - 0.025, lane: r.lane, mesh });
   } else if (item === 'rocket') {
     const pos = curvePos(r.u + 0.02, r.lane);
-    const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0xff3b5c, emissive: 0x9f1239 }));
-    mesh.rotation.x = Math.PI / 2; mesh.position.set(pos.x, 1.2, pos.z); scene.add(mesh);
+    const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0xff3b5c, emissive: 0x9f1239 }));
+    mesh.rotation.x = Math.PI / 2; mesh.position.set(pos.x, 1.3, pos.z); scene.add(mesh);
     rockets.push({ ownerId: id, u: r.u + 0.02, lane: r.lane, life: 4.0, mesh });
   }
 }
@@ -437,7 +511,7 @@ function hostLoop(now) {
   const list = Object.values(racers);
 
   itemBoxes.forEach(box => {
-    box.mesh.rotation.y += dt * 2.4;
+    box.mesh.rotation.y += dt * 2.5;
     if (!box.active) {
       box.respawn -= dt;
       if (box.respawn <= 0) { box.active = true; box.mesh.visible = true; }
@@ -457,7 +531,7 @@ function hostLoop(now) {
       }
       const targetSpd = r.throttle ? (0.095 * spec.speed * (r.boostTimer > 0 ? 1.48 : 1)) : 0;
       r.speed += (targetSpd - r.speed) * Math.min(1, dt * 4.2);
-      r.lane = Math.max(-1.15, Math.min(1.15, r.lane + (r.steer || 0) * dt * 1.6 * spec.turn));
+      r.lane = Math.max(-1.15, Math.min(1.15, r.lane + (r.steer || 0) * dt * 1.65 * spec.turn));
       const prevU = r.u;
       r.u += r.speed * dt;
       r.progress = r.u;
@@ -482,7 +556,7 @@ function hostLoop(now) {
       itemBoxes.forEach(box => {
         if (!box.active || r.item) return;
         const normU = ((r.u % 1) + 1) % 1;
-        if (Math.abs(normU - box.u) < 0.035 && Math.abs(r.lane - box.lane) < 0.85) {
+        if (Math.abs(normU - box.u) < 0.035 && Math.abs(r.lane - box.lane) < 0.9) {
           box.active = false; box.mesh.visible = false; box.respawn = 2.5;
           r.item = rollItem();
           if (!r.isBot) socket.emit('host:player_event', { targetId: r.id, eventName: 'item_got', payload: { item: r.item } });
@@ -512,7 +586,7 @@ function hostLoop(now) {
     const rk = rockets[i];
     rk.u += 0.21 * dt; rk.life -= dt;
     const pos = curvePos(rk.u, rk.lane);
-    rk.mesh.position.set(pos.x, 1.2, pos.z); rk.mesh.rotation.y = pos.yaw;
+    rk.mesh.position.set(pos.x, 1.3, pos.z); rk.mesh.rotation.y = pos.yaw;
     const hit = list.find(r => r.id !== rk.ownerId && !r.finishedRank && Math.abs(r.u - rk.u) < 0.04 && Math.abs(r.lane - rk.lane) < 0.65);
     if (hit || rk.life <= 0) {
       if (hit) {
@@ -540,10 +614,10 @@ function hostLoop(now) {
 
   if (hostCamChase && sorted[0]) {
     const p = curvePos(sorted[0].u - 0.06, sorted[0].lane);
-    camera.position.lerp(new THREE.Vector3(p.x - Math.sin(p.yaw) * 18, 13, p.z - Math.cos(p.yaw) * 18), 0.12);
+    camera.position.lerp(new THREE.Vector3(p.x - Math.sin(p.yaw) * 20, 14, p.z - Math.cos(p.yaw) * 20), 0.12);
     camera.lookAt(curvePos(sorted[0].u + 0.05, sorted[0].lane).x, 1, curvePos(sorted[0].u + 0.05, sorted[0].lane).z);
   } else {
-    camera.position.lerp(new THREE.Vector3(0, 82, 92), 0.1);
+    camera.position.lerp(new THREE.Vector3(0, 108, 122), 0.1);
     camera.lookAt(0, 0, 0);
   }
 
@@ -574,7 +648,7 @@ function initPlayer3D() {
   pRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   pScene = new THREE.Scene();
-  pCamera = new THREE.PerspectiveCamera(62, 1, 0.1, 280);
+  pCamera = new THREE.PerspectiveCamera(62, 1, 0.1, 360);
   buildTrackScene(pScene, pBoxes);
 
   const onResize = () => {
@@ -593,7 +667,7 @@ function drawRadar(snap) {
   ctx.clearRect(0, 0, w, h);
   ctx.beginPath();
   TRACK_SAMPLES.forEach((pt, i) => {
-    const x = w / 2 + pt.x * 0.62, y = h / 2 + pt.z * 0.62;
+    const x = w / 2 + pt.x * 0.5, y = h / 2 + pt.z * 0.5;
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.closePath(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5; ctx.stroke();
@@ -601,7 +675,7 @@ function drawRadar(snap) {
   if (!snap || !snap.ranks) return;
   Object.entries(snap.ranks).forEach(([id, info]) => {
     const pos = curvePos(info.u || 0, info.lane || 0);
-    const x = w / 2 + pos.x * 0.62, y = h / 2 + pos.z * 0.62;
+    const x = w / 2 + pos.x * 0.5, y = h / 2 + pos.z * 0.5;
     const isMe = myPlayer && id === myPlayer.id;
     ctx.beginPath(); ctx.arc(x, y, isMe ? 4.5 : 3, 0, Math.PI * 2);
     ctx.fillStyle = isMe ? '#facc15' : (ROSTER[info.charId] || ROSTER[0]).color;
@@ -625,6 +699,7 @@ function player3DLoop() {
       pCars[id].rotation.y = pos.yaw;
     });
 
+    pBoxes.forEach(b => { b.mesh.rotation.y += 0.04; });
     (latestSnap.boxes || []).forEach((act, idx) => {
       if (pBoxes[idx]) pBoxes[idx].mesh.visible = !!act;
     });
@@ -632,15 +707,15 @@ function player3DLoop() {
     pBananas.forEach(m => pScene.remove(m)); pBananas = [];
     (latestSnap.bananas || []).forEach(b => {
       const pos = curvePos(b.u, b.lane);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 1.4, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      m.position.set(pos.x, 0.7, pos.z); pScene.add(m); pBananas.push(m);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.3, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      m.position.set(pos.x, 0.75, pos.z); pScene.add(m); pBananas.push(m);
     });
 
     pRockets.forEach(m => pScene.remove(m)); pRockets = [];
     (latestSnap.rockets || []).forEach(rk => {
       const pos = curvePos(rk.u, rk.lane);
-      const m = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0xff3b5c }));
-      m.rotation.x = Math.PI / 2; m.position.set(pos.x, 1.2, pos.z); m.rotation.y = pos.yaw;
+      const m = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0xff3b5c }));
+      m.rotation.x = Math.PI / 2; m.position.set(pos.x, 1.3, pos.z); m.rotation.y = pos.yaw;
       pScene.add(m); pRockets.push(m);
     });
 
@@ -649,8 +724,8 @@ function player3DLoop() {
       const pos = curvePos(me.u || 0, me.lane || 0);
       const back = curvePos((me.u || 0) - 0.04, me.lane || 0);
       const front = curvePos((me.u || 0) + 0.05, me.lane || 0);
-      pCamera.position.set(back.x - Math.sin(pos.yaw) * 4, 5.2, back.z - Math.cos(pos.yaw) * 4);
-      pCamera.lookAt(front.x, 1.4, front.z);
+      pCamera.position.set(back.x - Math.sin(pos.yaw) * 4.5, 5.4, back.z - Math.cos(pos.yaw) * 4.5);
+      pCamera.lookAt(front.x, 1.5, front.z);
     }
     pRenderer.render(pScene, pCamera);
   }
@@ -740,28 +815,61 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 1400);
 }
 function setupControls() {
-  const zone = document.getElementById('steer-zone'), knob = document.getElementById('steer-knob'), gas = document.getElementById('gas-btn');
-  let steer = 0, throttle = 0, dragging = false;
+  const zone = document.getElementById('steer-zone');
+  const knob = document.getElementById('steer-knob');
+  const gas = document.getElementById('gas-btn');
+  const itemBtn = document.getElementById('item-btn');
+  let steer = 0, throttle = 0;
+  let steerPointerId = null, gasPointerId = null;
+
   const send = () => socket.emit('player:control', { roomId, steer, throttle });
 
   const moveSteer = (cx) => {
-    const r = zone.getBoundingClientRect(), maxR = 37;
+    const r = zone.getBoundingClientRect(), maxR = 38;
     let dx = cx - (r.left + r.width / 2);
     if (Math.abs(dx) > maxR) dx = Math.sign(dx) * maxR;
     knob.style.transform = `translate(calc(-50% + ${dx}px), -50%)`;
     steer = dx / maxR; send();
   };
-  zone.addEventListener('pointerdown', e => { dragging = true; zone.setPointerCapture(e.pointerId); moveSteer(e.clientX); });
-  zone.addEventListener('pointermove', e => { if (dragging) moveSteer(e.clientX); });
-  const endSteer = () => { dragging = false; knob.style.transform = 'translate(-50%, -50%)'; steer = 0; send(); };
-  zone.addEventListener('pointerup', endSteer); zone.addEventListener('pointercancel', endSteer);
 
-  const gasOn = (e) => { e.preventDefault(); throttle = 1; gas.classList.add('pressed'); send(); };
-  const gasOff = () => { throttle = 0; gas.classList.remove('pressed'); send(); };
-  gas.addEventListener('pointerdown', gasOn);
-  gas.addEventListener('pointerup', gasOff);
-  gas.addEventListener('pointercancel', gasOff);
-  gas.addEventListener('pointerleave', gasOff);
+  zone.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    steerPointerId = e.pointerId;
+    zone.setPointerCapture(e.pointerId);
+    moveSteer(e.clientX);
+  });
+  zone.addEventListener('pointermove', e => {
+    if (e.pointerId === steerPointerId) moveSteer(e.clientX);
+  });
+  const endSteer = e => {
+    if (e.pointerId !== steerPointerId) return;
+    steerPointerId = null;
+    knob.style.transform = 'translate(-50%, -50%)';
+    steer = 0; send();
+  };
+  zone.addEventListener('pointerup', endSteer);
+  zone.addEventListener('pointercancel', endSteer);
+
+  gas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    gasPointerId = e.pointerId;
+    gas.setPointerCapture(e.pointerId);
+    throttle = 1; gas.classList.add('pressed'); send();
+  });
+  const endGas = e => {
+    if (e.pointerId !== gasPointerId) return;
+    gasPointerId = null;
+    throttle = 0; gas.classList.remove('pressed'); send();
+  };
+  gas.addEventListener('pointerup', endGas);
+  gas.addEventListener('pointercancel', endGas);
+
+  // 獨立多指觸發道具：不影響油門與搖桿
+  itemBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    useItem();
+  });
 }
 
 if (params.get('mode') === 'player') enterPlayer();

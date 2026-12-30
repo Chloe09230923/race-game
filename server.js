@@ -27,7 +27,7 @@ function getRoom(roomId) {
   if (!rooms.has(roomId)) {
     rooms.set(roomId, {
       hostId: null,
-      phase: 'lobby', // lobby | racing | ended
+      phase: 'lobby',
       players: new Map()
     });
   }

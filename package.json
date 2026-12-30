@@ -1,7 +1,7 @@
 {
   "name": "kart-brawl-round2-render",
-  "version": "2.3.0",
-  "description": "Round 2 3D Kart Brawl on Render with QR join & landscape mobile controls",
+  "version": "2.4.0",
+  "description": "Round 2 3D Kart Brawl on Render (Wide 10-player track, ? item boxes, multi-touch landscape)",
   "main": "server.js",
   "engines": {
     "node": ">=18"
