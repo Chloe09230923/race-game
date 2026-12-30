@@ -22,8 +22,7 @@ function getRoom(roomId) {
       hostId: null,
       phase: 'lobby', // lobby | racing | ended
       qualifiers: [],
-      players: new Map(),
-      nextSlot: 1
+      players: new Map()
     });
   }
   return rooms.get(roomId);
@@ -43,6 +42,14 @@ io.on('connection', (socket) => {
       qualifiers: room.qualifiers,
       players: Array.from(room.players.values())
     });
+  });
+
+  socket.on('host:set_qualifiers', ({ roomId, qualifiers }) => {
+    const id = String(roomId || '8888');
+    const room = getRoom(id);
+    if (room.hostId && room.hostId !== socket.id) return;
+    room.qualifiers = (Array.isArray(qualifiers) ? qualifiers : []).slice(0, MAX_QUALIFIERS);
+    io.to(`room:${id}`).emit('race:qualifiers', room.qualifiers);
   });
 
   socket.on('host:state', ({ roomId, phase, standings }) => {
@@ -133,5 +140,5 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Round 2 3D Kart Brawl running on port ${PORT}`);
+  console.log(`Round 2 3D Kart Brawl server running on port ${PORT}`);
 });

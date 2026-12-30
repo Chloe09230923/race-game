@@ -1,7 +1,7 @@
 {
   "name": "kart-brawl-round2",
-  "version": "2.1.0",
-  "description": "Round 2 - 10-player 3D Kart Brawl (Landscape controls, 3 laps, items, top 5)",
+  "version": "2.2.0",
+  "description": "Round 2 - 10-player 3D Kart Brawl (Landscape controls, 3 laps, 18 item boxes, top 5)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
